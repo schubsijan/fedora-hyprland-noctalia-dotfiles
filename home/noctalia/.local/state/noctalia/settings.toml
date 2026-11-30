@@ -173,7 +173,7 @@ lang = "de"
     layout = "simple"
 
 [theme]
-builtin = "Tokyo-Night"
+builtin = "Nord"
 community_palette = "Everforest Alt"
 mode = "dark"
 source = "community"
@@ -184,6 +184,8 @@ wallpaper_scheme = "vibrant"
     community_ids = [
         "claude-code",
         "chromium-based",
+        "pywalfox",
+        "zen-browser",
         "libreoffice",
         "neovim",
         "obsidian",

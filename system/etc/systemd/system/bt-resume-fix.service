@@ -1,0 +1,18 @@
+# Bluetooth-Treiber nach dem Standby neu laden.
+# Der Realtek-Kombichip RTL8852 (WLAN + Bluetooth, USB-ID 0bda:385a) wird beim Aufwachen
+# zurückgesetzt und kommt danach in einen Zustand, in dem Bluetooth-Audio alle paar
+# Sekunden kurz aussetzt. Nach einem Kaltstart ist alles sauber, ein Neuladen von btusb
+# bringt den Chip wieder in diesen Zustand.
+# Gerätespezifisch: ExecCondition prüft die USB-ID, auf anderer Hardware passiert nichts.
+# Aktiviert über system-preset/10-dotfiles.preset.
+[Unit]
+Description=Bluetooth-Treiber (Realtek RTL8852) nach Standby neu laden
+After=suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target
+
+[Service]
+Type=oneshot
+ExecCondition=/bin/sh -c 'for d in /sys/bus/usb/devices/*; do [ "$$(cat $$d/idVendor 2>/dev/null):$$(cat $$d/idProduct 2>/dev/null)" = 0bda:385a ] && exit 0; done; exit 1'
+ExecStart=/bin/sh -c 'sleep 2; /usr/sbin/modprobe -r btusb btrtl; sleep 1; /usr/sbin/modprobe btusb'
+
+[Install]
+WantedBy=suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target

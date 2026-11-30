@@ -21,6 +21,7 @@ Kommunikation mit dem User auf **Deutsch**, Kommentare in Configs ebenfalls auf 
 - Absolute Home-Pfade (`/home/schubsi/…`, z.B. in Noctalia-`settings.toml`) dürfen im Repo stehen:
   `install/lib/homepaths.sh` ersetzt sie vor dem stow-Lauf durch das `$HOME` des installierenden Benutzers.
   In Configs trotzdem `~`/`$HOME` bevorzugen, wo das Programm es versteht.
+- `docs/`: ausführliche Notizen zu Fehlersuchen (Problem, ausgeschlossene Ursachen, Fix, Ort im Repo).
 - `install/` enthält nur, was install.sh braucht: `packages.txt` (Pflicht), `optional.txt`, `optional/<name>.sh`, `lib/`.
 - `*.bak.<timestamp>` in `~/.config/hypr` sind alte Backups von install.sh, nicht anfassen.
 
@@ -70,6 +71,15 @@ Hyprland nutzt die **neue Lua-Config** (`hyprland.lua`), keine `hyprland.conf`-S
   (`system-preset/10-dotfiles.preset` + `_system_hook_sshd`, läuft bei jedem Aufruf), LLMNR aus
   (`resolved.conf.d/10-no-llmnr.conf`). Git/GitHub läuft über HTTPS (`gh`), braucht kein sshd.
   Secure Boot bewusst aus (Limine/Omarchy-Dualboot).
+- **Audio-/Bluetooth-Fixes für diesen Laptop** (gerätespezifisch, greifen auf anderer Hardware nicht).
+  Ausführlich mit Fehlersuche und ausgeschlossenen Ursachen: `docs/audio-bluetooth-aussetzer.md`.
+  - `home/wireplumber/…/51-alsa-headroom.conf`: interner Sound (SOF `skl_hda_dsp_generic`) mit IRQ-Scheduling +
+    Headroom, sonst Xruns etwa jede Sekunde. Prüfen mit `pw-top` (Spalte ERR).
+  - `system/etc/modprobe.d/btusb-no-autosuspend.conf`: kein USB-Autosuspend für den Realtek-BT-Chip (0bda:385a).
+  - `system/etc/systemd/system/bt-resume-fix.service`: lädt `btusb` nach dem Standby neu. Der RTL8852-Kombichip
+    hat nach dem Aufwachen sonst alle paar Sekunden Bluetooth-Audio-Aussetzer (Kaltstart ist sauber).
+    Aktiviert per `system-preset/10-dotfiles.preset` + `_system_hook_systemd`.
+- Eigene systemd-Units unter `system/etc/systemd/system/` brauchen eine `enable`-Zeile im Preset, der Hook aktiviert sie.
 - `webapp-install` / `webapp-remove` (`home/bin/`, Einträge im pkg-menu): legen `~/.local/share/applications/<Name>.desktop`
   mit `helium --app=<url>` + Icon in `~/.local/share/icons/hicolor/256x256/apps/` an (lokal, nicht im Repo).
   Erkennungsmerkmal `X-Dotfiles-Webapp=true`; `StartupWMClass` = Chromium-Klasse `chrome-<host>_<pfad>-Default`.

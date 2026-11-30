@@ -60,3 +60,8 @@
 
 - [x] install webapps like omarchy
   - `webapp-install` / `webapp-remove` (Einträge im SUPER+ALT+SPACE-Menü), Helium `--app`
+
+- [x] Bluetooth-Kopfhörer: Aussetzer und Verbindungsabbrüche
+  - interner Sound hatte Xruns → `home/wireplumber/` (IRQ-Scheduling + Headroom)
+  - nach Standby Aussetzer über Bluetooth (Realtek RTL8852) → `bt-resume-fix.service` + kein USB-Autosuspend
+  - ausführlich: `docs/audio-bluetooth-aussetzer.md`

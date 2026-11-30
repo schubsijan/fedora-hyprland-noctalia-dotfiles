@@ -18,6 +18,7 @@
 
 ## Browser
 copr:imput/helium           helium-bin      # Helium (COPR vom Hersteller)
+script                      librewolf       # LibreWolf (offizielles RPM-Repo nach Anleitung von librewolf.net)
 
 ## Notizen
 copr:scottames/zennotes     zennotes        # ZenNotes (Fremd-COPR, verpackt aber nur das offizielle RPM neu)
