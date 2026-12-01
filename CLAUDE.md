@@ -71,15 +71,12 @@ Hyprland nutzt die **neue Lua-Config** (`hyprland.lua`), keine `hyprland.conf`-S
   (`system-preset/10-dotfiles.preset` + `_system_hook_sshd`, läuft bei jedem Aufruf), LLMNR aus
   (`resolved.conf.d/10-no-llmnr.conf`). Git/GitHub läuft über HTTPS (`gh`), braucht kein sshd.
   Secure Boot bewusst aus (Limine/Omarchy-Dualboot).
-- **Audio-/Bluetooth-Fixes für diesen Laptop** (gerätespezifisch, greifen auf anderer Hardware nicht).
-  Ausführlich mit Fehlersuche und ausgeschlossenen Ursachen: `docs/audio-bluetooth-aussetzer.md`.
+- **Audio/Bluetooth auf diesem Laptop** – ausführlich (Messungen, verworfene Theorien): `docs/audio-bluetooth-aussetzer.md`.
   - `home/wireplumber/…/51-alsa-headroom.conf`: interner Sound (SOF `skl_hda_dsp_generic`) mit IRQ-Scheduling +
-    Headroom, sonst Xruns etwa jede Sekunde. Prüfen mit `pw-top` (Spalte ERR).
-  - `system/etc/modprobe.d/btusb-no-autosuspend.conf`: kein USB-Autosuspend für den Realtek-BT-Chip (0bda:385a).
-  - `system/etc/systemd/system/bt-resume-fix.service`: lädt `btusb` nach dem Standby neu. Der RTL8852-Kombichip
-    hat nach dem Aufwachen sonst alle paar Sekunden Bluetooth-Audio-Aussetzer (Kaltstart ist sauber).
-    Aktiviert per `system-preset/10-dotfiles.preset` + `_system_hook_systemd`.
-- Eigene systemd-Units unter `system/etc/systemd/system/` brauchen eine `enable`-Zeile im Preset, der Hook aktiviert sie.
+    Headroom, sonst Xruns etwa jede Sekunde. Prüfen mit `pw-top` (Spalte ERR). Gerätespezifischer Match.
+  - Bluetooth-Aussetzer mit den CMF Buds Pro 2: **ungelöst**, Ursache im Realtek-Kombichip RTL8852 (WLAN/BT-Coexistence
+    in der Firmware). Host-seitig nachweislich sauber. Keine Workarounds im Repo – alle getesteten (btusb-Autosuspend,
+    btusb nach Standby neu laden, rtw89-Powersave aus, Chip-Reset) wirkten nicht. Plan: USB-Bluetooth-Stick (kein Realtek).
 - `webapp-install` / `webapp-remove` (`home/bin/`, Einträge im pkg-menu): legen `~/.local/share/applications/<Name>.desktop`
   mit `helium --app=<url>` + Icon in `~/.local/share/icons/hicolor/256x256/apps/` an (lokal, nicht im Repo).
   Erkennungsmerkmal `X-Dotfiles-Webapp=true`; `StartupWMClass` = Chromium-Klasse `chrome-<host>_<pfad>-Default`.

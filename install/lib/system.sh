@@ -33,24 +33,11 @@ _system_hook_plymouth() {
     sudo plymouth-set-default-theme -R "$theme"
 }
 
-# Unit-Dateien/Drop-ins (z.B. plymouth-quit mit --retain-splash) neu einlesen.
-# Eigene Units (system/etc/systemd/system/*.service) danach per Preset aktivieren –
-# läuft bei jedem Aufruf, damit auch eine bereits kopierte Unit nachträglich aktiv wird.
-# Jede eigene Unit braucht eine "enable"-Zeile in system-preset/10-dotfiles.preset,
-# sonst greift Fedoras "disable *" und systemctl preset schaltet sie ab.
+# Unit-Dateien/Drop-ins (z.B. plymouth-quit mit --retain-splash) neu einlesen
 _system_hook_systemd() {
-    if [ "$1" -eq 1 ]; then
-        echo "==> systemd-Units neu laden"
-        sudo systemctl daemon-reload
-    fi
-    local unit name
-    for unit in "$_SYSTEM_DIR"/etc/systemd/system/*.service; do
-        [ -f "$unit" ] || continue
-        name="$(basename "$unit")"
-        systemctl is-enabled --quiet "$name" 2>/dev/null && continue
-        echo "==> $name aktivieren (Preset)"
-        sudo systemctl preset "$name"
-    done
+    [ "$1" -eq 1 ] || return 0
+    echo "==> systemd-Units neu laden"
+    sudo systemctl daemon-reload
 }
 
 # DNS-Resolver-Drop-ins (z.B. LLMNR aus) übernehmen

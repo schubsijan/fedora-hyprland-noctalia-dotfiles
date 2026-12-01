@@ -121,7 +121,7 @@ weil es die Palette und die Community-Templates herunterlädt.
 | `home/bin/`      | eigene Befehle → `~/.local/bin` (`pkg-*`, `greetd-autologin`, `helium-backup`, `stick-backup-run`, …) |
 | `home/noctalia/` | Noctalia: Config (`noctalia-full-config.toml`, Noctalia führt alle `*.toml` zusammen), Launcher-Plugin, ZenNotes-Template **und** aktive Settings (`.local/state/noctalia/settings.toml`) |
 | `home/xdg/`      | Standard-Programme (`~/.config/hyprland-mimeapps.list`, hat Vorrang vor `mimeapps.list`) |
-| `system/`        | spiegelt `/`, wird per `sudo install` **kopiert** (dnf, udev-Regel Touchscreen aus, Plymouth-Theme, Bluetooth-Fixes) |
+| `system/`        | spiegelt `/`, wird per `sudo install` **kopiert** (dnf, udev-Regel Touchscreen aus, Plymouth-Theme) |
 | `install/`       | alles nur für `install.sh`: `packages.txt`, `optional.txt`, `optional/<name>.sh`, `lib/` |
 | `docs/`          | ausführliche Notizen zu Fehlersuchen, z.B. [Audio-/Bluetooth-Aussetzer](docs/audio-bluetooth-aussetzer.md) |
 | `wallpapers/`    | `~/Pictures/Wallpapers` (Verzeichnis-Symlink: neue Bilder landen automatisch im Repo) |

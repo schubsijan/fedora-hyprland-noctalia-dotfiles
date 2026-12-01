@@ -61,7 +61,10 @@
 - [x] install webapps like omarchy
   - `webapp-install` / `webapp-remove` (Einträge im SUPER+ALT+SPACE-Menü), Helium `--app`
 
-- [x] Bluetooth-Kopfhörer: Aussetzer und Verbindungsabbrüche
-  - interner Sound hatte Xruns → `home/wireplumber/` (IRQ-Scheduling + Headroom)
-  - nach Standby Aussetzer über Bluetooth (Realtek RTL8852) → `bt-resume-fix.service` + kein USB-Autosuspend
-  - ausführlich: `docs/audio-bluetooth-aussetzer.md`
+- [x] interner Lautsprecher: Aussetzer (Xruns) → `home/wireplumber/` (IRQ-Scheduling + Headroom)
+
+- [ ] Bluetooth-Kopfhörer (CMF Buds Pro 2): Aussetzer alle paar Sekunden, nur an diesem Laptop
+  - Ursache im Realtek-Kombichip RTL8852, nicht per Software lösbar → `docs/audio-bluetooth-aussetzer.md`
+  - [ ] USB-Bluetooth-Stick (kein Realtek, z.B. Intel/CSR) besorgen und testen
+  - [ ] danach internen Bluetooth-Teil abschalten (udev/rfkill) und Doku abschließen
+  - bis dahin: bei Aussetzern neu starten
