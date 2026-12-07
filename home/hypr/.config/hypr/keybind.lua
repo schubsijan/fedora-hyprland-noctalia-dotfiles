@@ -141,6 +141,9 @@ hl.bind(
 hl.bind("PRINT", hl.dsp.exec_cmd("HYPRSHOT_DIR=~/Pictures/Screenshots hyprshot -m region"),
 	{ description = "Screenshot region" })
 hl.bind("SUPER + PRINT", hl.dsp.exec_cmd(SATTY), { description = "Screenshot Annotate" })
+-- Ganzer Bildschirm (aktiver Monitor), ohne Auswahl
+hl.bind("SUPER + CTRL + PRINT", hl.dsp.exec_cmd("HYPRSHOT_DIR=~/Pictures/Screenshots hyprshot -m output -m active"),
+	{ description = "Screenshot ganzer Bildschirm" })
 
 -- 6. Workspace Switching
 for i = 1, 9 do

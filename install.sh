@@ -8,6 +8,10 @@ echo "==> Pakete installieren (install/packages.txt)"
 mapfile -t PACKAGES < <(grep -vE '^\s*(#|$)' "$REPO_DIR/install/packages.txt")
 sudo dnf install -y "${PACKAGES[@]}"
 
+echo "==> Hardware-Videocodecs (RPM Fusion, ffmpeg, VA-API-Treiber)"
+source "$REPO_DIR/install/lib/codecs.sh"
+codecs_install
+
 # Auswahl gleich am Anfang (fzf ist jetzt da), installiert wird erst ganz am Ende –
 # danach läuft das Skript also ohne weitere Fragen durch.
 echo "==> Optionale Programme auswählen (install/optional.txt)"

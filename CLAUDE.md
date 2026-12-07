@@ -77,6 +77,10 @@ Hyprland nutzt die **neue Lua-Config** (`hyprland.lua`), keine `hyprland.conf`-S
   - Bluetooth-Aussetzer mit den CMF Buds Pro 2: **ungelöst**, Ursache im Realtek-Kombichip RTL8852 (WLAN/BT-Coexistence
     in der Firmware). Host-seitig nachweislich sauber. Keine Workarounds im Repo – alle getesteten (btusb-Autosuspend,
     btusb nach Standby neu laden, rtw89-Powersave aus, Chip-Reset) wirkten nicht. Plan: USB-Bluetooth-Stick (kein Realtek).
+- **Bildschirmaufnahme** (Noctalia-Plugin `noctalia/screen_recorder` → gpu-screen-recorder): braucht Hardware-H264,
+  das Fedora nicht mitliefert. `install/lib/codecs.sh` aktiviert RPM Fusion, tauscht `ffmpeg-free` gegen `ffmpeg`
+  und installiert bei Intel-GPU `intel-media-driver`. Symptom ohne: Aufnahme bricht ab, Log in
+  `~/.cache/noctalia/noctalia.log` meldet „selected video codec h264 is not supported“. Prüfen: `vainfo | grep VAEntrypointEncSlice`.
 - `webapp-install` / `webapp-remove` (`home/bin/`, Einträge im pkg-menu): legen `~/.local/share/applications/<Name>.desktop`
   mit `helium --app=<url>` + Icon in `~/.local/share/icons/hicolor/256x256/apps/` an (lokal, nicht im Repo).
   Erkennungsmerkmal `X-Dotfiles-Webapp=true`; `StartupWMClass` = Chromium-Klasse `chrome-<host>_<pfad>-Default`.

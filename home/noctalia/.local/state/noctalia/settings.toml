@@ -8,7 +8,7 @@ enable_screenshot_sounds = false
 [bar.default]
 capsule_radius = 4
 capsule_thickness = 0.99999998137354851
-end = [ "media", "notifications", "network", "bluetooth", "volume", "tray", "battery" ]
+end = [ "group:g1", "media", "notifications", "network", "bluetooth", "volume", "tray", "battery" ]
 margin_edge = 3
 margin_ends = 3
 padding = 5
@@ -21,6 +21,29 @@ scale = 0.90000000596046448
 shadow = false
 start = [ "workspaces" ]
 thickness = 15
+
+    [[bar.default.capsule_group]]
+    accordion = true
+    accordion_direction = "start"
+    border_width = 1.0
+    enabled = true
+    fill = "on_primary"
+    id = "g1"
+    members = [
+        "custom_button_2",
+        "recorder_2",
+        "screenshot",
+        "power_profile",
+        "caffeine",
+        "nightlight",
+        "clipboard",
+        "keyboard_layout",
+        "settings",
+        "session"
+    ]
+    opacity = 1.0
+    padding = 4.0
+    radius = 4.0
 
 [bluetooth]
 connect_when_enabled = true
@@ -143,7 +166,7 @@ border_width = 0.0
 media = false
 
 [plugins]
-enabled = [ "kenn/keybind-cheatsheet", "schubsi/pkg-menu" ]
+enabled = [ "kenn/keybind-cheatsheet", "schubsi/pkg-menu", "noctalia/screen_recorder" ]
 
     [[plugins.source]]
     kind = "git"
@@ -219,12 +242,23 @@ font_scale = 0.94999999999999996
 format = "{:%a %-d. %B %-H:%M}"
 timezone = "Europe/Berlin"
 
+[widget.custom_button_2]
+glyph = "chevron-left"
+type = "custom_button"
+
 [widget.media]
 hide_when_no_media = true
 
     [widget.media.actions]
     scroll_down = "volume-down 1"
     scroll_up = "volume-up 1"
+
+[widget.nightlight.actions]
+left = "nightlight-force-toggle"
+right = "none"
+
+[widget.recorder_2]
+type = "noctalia/screen_recorder:recorder"
 
 [widget.volume]
 mute_color = "secondary"
