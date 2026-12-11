@@ -1,0 +1,281 @@
+#!/usr/bin/env bash
+# android-dev-setup – Android-Entwicklung mit Tauri einrichten (oder reparieren)
+#
+#   android-dev-setup           alles Fehlende installieren
+#   android-dev-setup --check   nur anzeigen, was da ist und was fehlt
+#
+# Jeder Schritt prüft zuerst den Ist-Zustand; das Skript kann also jederzeit erneut
+# laufen und ergänzt nur, was fehlt. Bewusst kein Eintrag in install/optional.txt:
+# Es ist eine Entwicklungsumgebung aus mehreren Teilen, kein einzelnes Programm.
+#
+#   1. dnf: Tauri-Bibliotheken (webkit2gtk4.1 …), C-Compiler, rustup, android-tools (udev für Handys)
+#   2. rustup: stable-Toolchain + die 4 Android-Targets (ohne PATH-Änderung durch rustup-init,
+#      das erledigt home/fish/.config/fish/conf.d/rustup.fish)
+#   3. Android Studio als Tarball nach ~/.local/opt/android-studio (aktualisiert sich selbst),
+#      Download-Link von developer.android.com, sonst neuester Tarball aus ~/Downloads
+#   4. Gruppe kvm (Emulator); wirkt erst nach Ab- und Anmelden
+#   5. SDK nach ~/Android/Sdk per sdkmanager: cmdline-tools, platform-tools, build-tools, NDK,
+#      Emulator, Platform + Systemimage (jeweils neueste stabile Version), dazu ein Emulator-Gerät
+#
+# Die Umgebungsvariablen (JAVA_HOME, ANDROID_HOME, NDK_HOME) setzt
+# home/fish/.config/fish/conf.d/android.fish.
+
+set -euo pipefail
+
+STUDIO_DIR="$HOME/.local/opt/android-studio"
+STUDIO_PAGE="https://developer.android.com/studio"
+CMDLINE_URL="https://dl.google.com/android/repository/commandlinetools-linux_latest.zip"
+SDK="$HOME/Android/Sdk"
+SDKMANAGER="$SDK/cmdline-tools/latest/bin/sdkmanager"
+AVDMANAGER="$SDK/cmdline-tools/latest/bin/avdmanager"
+DESKTOP="$HOME/.local/share/applications/jetbrains-studio.desktop"
+AVD_DEVICE="medium_phone"
+RUST_TARGETS=(aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android)
+# Tauri-Voraussetzungen für Fedora (v2.tauri.app/start/prerequisites), plus rustup,
+# android-tools (adb + udev-Regeln für echte Geräte) und unzip (cmdline-tools-Archiv)
+DNF_PACKAGES=(webkit2gtk4.1-devel openssl-devel curl wget file libappindicator-gtk3-devel
+	librsvg2-devel libxdo-devel rustup android-tools unzip)
+
+CHECK_ONLY=0
+case "${1:-}" in
+	"") ;;
+	--check) CHECK_ONLY=1 ;;
+	*) echo "Benutzung: android-dev-setup [--check]" >&2; exit 2 ;;
+esac
+
+RELOGIN=0
+MISSING=0
+
+step() { printf '\n==> %s\n' "$1"; }
+ok() { printf '    ✓ %s\n' "$1"; }
+todo() { printf '    ✗ %s\n' "$1"; MISSING=1; }
+
+# sdkmanager/avdmanager brauchen Java – das aus Android Studio, kein System-JDK nötig
+export JAVA_HOME="$STUDIO_DIR/jbr"
+
+# --- 1. Systempakete ---------------------------------------------------------------------
+step "Systempakete (dnf)"
+missing_pkgs=()
+for p in "${DNF_PACKAGES[@]}"; do
+	# --whatprovides: findet auch umbenannte Pakete (wget kommt in Fedora aus wget2-wget)
+	rpm -q --whatprovides "$p" >/dev/null 2>&1 || missing_pkgs+=("$p")
+done
+need_cdev=0
+rpm -q gcc gcc-c++ make >/dev/null 2>&1 || need_cdev=1
+
+if [ ${#missing_pkgs[@]} -eq 0 ] && [ $need_cdev -eq 0 ]; then
+	ok "alle Pakete da"
+elif [ $CHECK_ONLY -eq 1 ]; then
+	[ ${#missing_pkgs[@]} -gt 0 ] && todo "fehlen: ${missing_pkgs[*]}"
+	[ $need_cdev -eq 1 ] && todo "Gruppe c-development (gcc, make) fehlt"
+else
+	[ ${#missing_pkgs[@]} -gt 0 ] && sudo dnf install -y "${missing_pkgs[@]}"
+	[ $need_cdev -eq 1 ] && sudo dnf group install -y c-development
+	ok "installiert"
+fi
+# dnf-Rust neben rustup: funktioniert (~/.cargo/bin steht vorne im PATH), verwirrt aber
+if rpm -q cargo >/dev/null 2>&1; then
+	echo "    Hinweis: dnf-Pakete rust/cargo sind installiert, rustup überdeckt sie."
+	echo "             Entfernen mit: sudo dnf remove rust cargo"
+fi
+
+# --- 2. Rust-Toolchain -------------------------------------------------------------------
+step "Rust (rustup) + Android-Targets"
+RUSTUP="$HOME/.cargo/bin/rustup"
+if [ ! -x "$RUSTUP" ]; then
+	if [ $CHECK_ONLY -eq 1 ]; then
+		todo "rustup-Toolchain nicht eingerichtet"
+	elif command -v rustup-init >/dev/null; then
+		# --no-modify-path: sonst legt rustup-init conf.d/rustup.fish als echte Datei an
+		# und stow kann den Symlink aus den Dotfiles nicht mehr setzen
+		rustup-init -y --no-modify-path
+	else
+		todo "rustup-init fehlt (Schritt 1 fehlgeschlagen?)"
+	fi
+fi
+if [ -x "$RUSTUP" ]; then
+	installed_targets="$("$RUSTUP" target list --installed)"
+	missing_targets=()
+	for t in "${RUST_TARGETS[@]}"; do
+		grep -qx "$t" <<<"$installed_targets" || missing_targets+=("$t")
+	done
+	if [ ${#missing_targets[@]} -eq 0 ]; then
+		ok "Toolchain und alle Targets da"
+	elif [ $CHECK_ONLY -eq 1 ]; then
+		todo "Targets fehlen: ${missing_targets[*]}"
+	else
+		"$RUSTUP" target add "${missing_targets[@]}"
+		ok "Targets hinzugefügt"
+	fi
+fi
+
+# --- 3. Android Studio -------------------------------------------------------------------
+step "Android Studio ($STUDIO_DIR)"
+if [ -x "$STUDIO_DIR/bin/studio.sh" ]; then
+	ok "installiert"
+elif [ $CHECK_ONLY -eq 1 ]; then
+	todo "nicht installiert"
+else
+	# Google hat keine feste "latest"-URL: Link von der Download-Seite lesen
+	url="$(curl -fsSL "$STUDIO_PAGE" 2>/dev/null |
+		grep -oE 'https://[^"]+/android-studio-[^"/]+-linux\.tar\.gz' | head -n1 || true)"
+	mkdir -p "$(dirname "$STUDIO_DIR")"
+	TMP="$(mktemp -d "$STUDIO_DIR.XXXXXX")"
+	trap 'rm -rf "$TMP"' EXIT
+	if [ -n "$url" ]; then
+		echo "    Lade $(basename "$url") herunter (~1,5 GB) …"
+		curl -fL --progress-bar "$url" | tar -xz --strip-components=1 -C "$TMP"
+	else
+		# Rückfall: von Hand heruntergeladener Tarball
+		tarball="$(ls -1t "$HOME"/Downloads/android-studio-*-linux.tar.gz 2>/dev/null | head -n1 || true)"
+		if [ -z "$tarball" ]; then
+			echo "    Download-Link nicht gefunden (Seite umgebaut?)." >&2
+			echo "    Tarball von $STUDIO_PAGE nach ~/Downloads laden und erneut starten." >&2
+			exit 1
+		fi
+		echo "    Entpacke $tarball …"
+		tar -xzf "$tarball" --strip-components=1 -C "$TMP"
+	fi
+	chmod 755 "$TMP"    # mktemp legt das Verzeichnis mit 700 an
+	mv "$TMP" "$STUDIO_DIR"
+	trap - EXIT
+	ok "installiert"
+fi
+
+# Starter: gleicher Dateiname wie Studios "Create Desktop Entry", damit es keine Dubletten gibt
+if [ -x "$STUDIO_DIR/bin/studio.sh" ]; then
+	if [ -f "$DESKTOP" ]; then
+		ok "Menüeintrag vorhanden"
+	elif [ $CHECK_ONLY -eq 1 ]; then
+		todo "Menüeintrag fehlt"
+	else
+		mkdir -p "$(dirname "$DESKTOP")"
+		cat >"$DESKTOP" <<-EOF
+			[Desktop Entry]
+			Version=1.0
+			Type=Application
+			Name=Android Studio
+			Icon=$STUDIO_DIR/bin/studio.svg
+			Exec="$STUDIO_DIR/bin/studio" %f
+			Comment=The Drive to Develop
+			Categories=Development;IDE;
+			Terminal=false
+			StartupWMClass=jetbrains-studio
+			StartupNotify=true
+		EOF
+		command -v update-desktop-database >/dev/null && update-desktop-database "$(dirname "$DESKTOP")" || true
+		ok "Menüeintrag angelegt"
+	fi
+fi
+
+# --- 4. KVM ------------------------------------------------------------------------------
+step "Gruppe kvm (Emulator)"
+if id -nG "$USER" | tr ' ' '\n' | grep -qx kvm; then
+	ok "Mitglied"
+	# In der Gruppendatenbank, aber noch nicht in dieser Sitzung
+	id -nG | tr ' ' '\n' | grep -qx kvm || RELOGIN=1
+elif [ $CHECK_ONLY -eq 1 ]; then
+	todo "nicht Mitglied"
+else
+	sudo usermod -aG kvm "$USER"
+	RELOGIN=1
+	ok "hinzugefügt"
+fi
+
+# --- 5. SDK ------------------------------------------------------------------------------
+step "Android SDK ($SDK)"
+if [ ! -x "$JAVA_HOME/bin/java" ]; then
+	todo "kein Java – erst Android Studio installieren (Schritt 3)"
+else
+	# cmdline-tools zuerst: Sie bringen sdkmanager mit, der den Rest installiert
+	if [ -x "$SDKMANAGER" ]; then
+		ok "cmdline-tools da"
+	elif [ $CHECK_ONLY -eq 1 ]; then
+		todo "cmdline-tools fehlen"
+	else
+		echo "    Lade cmdline-tools …"
+		mkdir -p "$SDK/cmdline-tools"
+		ZIP_TMP="$(mktemp -d)"
+		trap 'rm -rf "$ZIP_TMP"' EXIT
+		curl -fL --progress-bar -o "$ZIP_TMP/cmdline-tools.zip" "$CMDLINE_URL"
+		unzip -q "$ZIP_TMP/cmdline-tools.zip" -d "$ZIP_TMP"
+		# Im Archiv liegt cmdline-tools/, sdkmanager erwartet cmdline-tools/latest/
+		rm -rf "$SDK/cmdline-tools/latest"
+		mv "$ZIP_TMP/cmdline-tools" "$SDK/cmdline-tools/latest"
+		rm -rf "$ZIP_TMP"
+		trap - EXIT
+		ok "cmdline-tools installiert"
+	fi
+
+	if [ -x "$SDKMANAGER" ]; then
+		# Spalte 1 der Liste ist der Pfad (ndk/30.0.…); installiert wird mit ";" (ndk;30.0.…).
+		# Nur stabile Versionen: Name besteht nach dem Präfix nur aus Ziffern und Punkten.
+		list="$("$SDKMANAGER" --list 2>/dev/null | awk '/^Available/{a=1;next} a{print $1}')"
+		newest() { grep -E "$1" <<<"$list" | sort -V | tail -n1; }
+
+		image="$(newest '^system-images/android-[0-9.]+/google_apis_playstore/x86_64$')"
+		api="$(cut -d/ -f2 <<<"$image")"    # z.B. android-37.0
+		wanted=(
+			platform-tools
+			emulator
+			"$(newest '^build-tools/[0-9.]+$')"
+			"$(newest '^ndk/[0-9.]+$')"
+			"platforms/$api"
+			"$image"
+		)
+		missing_sdk=()
+		for p in "${wanted[@]}"; do
+			[ -n "$p" ] || continue
+			# Vorhanden = Verzeichnis im SDK (bei ndk/build-tools: irgendeine Version reicht)
+			case "$p" in
+				ndk/*) [ -d "$SDK/ndk" ] && [ -n "$(ls -A "$SDK/ndk")" ] && continue ;;
+				build-tools/*) [ -d "$SDK/build-tools" ] && [ -n "$(ls -A "$SDK/build-tools")" ] && continue ;;
+				system-images/*)
+					# irgendein Playstore-x86_64-Image genügt fürs Emulator-Gerät
+					compgen -G "$SDK/system-images/*/google_apis_playstore/x86_64" >/dev/null && continue ;;
+				platforms/*) compgen -G "$SDK/platforms/android-*" >/dev/null && continue ;;
+				*) [ -d "$SDK/$p" ] && continue ;;
+			esac
+			missing_sdk+=("${p//\//;}")
+		done
+
+		if [ ${#missing_sdk[@]} -eq 0 ]; then
+			ok "SDK-Pakete da (platform-tools, emulator, build-tools, ndk, platform, Systemimage)"
+		elif [ $CHECK_ONLY -eq 1 ]; then
+			todo "fehlen: ${missing_sdk[*]}"
+		else
+			echo "    Lizenzen akzeptieren …"
+			yes 2>/dev/null | "$SDKMANAGER" --licenses >/dev/null || true
+			echo "    Installiere: ${missing_sdk[*]}"
+			"$SDKMANAGER" "${missing_sdk[@]}"
+			ok "SDK-Pakete installiert"
+		fi
+
+		# Emulator-Gerät: nur anlegen, wenn es noch gar keins gibt
+		if [ -n "$("$SDK/emulator/emulator" -list-avds 2>/dev/null || true)" ]; then
+			ok "Emulator-Gerät vorhanden: $("$SDK/emulator/emulator" -list-avds | head -n1)"
+		elif [ $CHECK_ONLY -eq 1 ]; then
+			todo "kein Emulator-Gerät"
+		else
+			img_dir="$(compgen -G "$SDK/system-images/*/google_apis_playstore/x86_64" | sort -V | tail -n1)"
+			img_pkg="${img_dir#"$SDK"/}"
+			img_api="$(cut -d/ -f2 <<<"$img_pkg")"
+			name="Medium_Phone_API_${img_api#android-}"
+			echo no | "$AVDMANAGER" create avd -n "$name" -k "${img_pkg//\//;}" -d "$AVD_DEVICE" >/dev/null
+			ok "Emulator-Gerät angelegt: $name"
+		fi
+	fi
+fi
+
+# --- Zusammenfassung ---------------------------------------------------------------------
+echo
+if [ $CHECK_ONLY -eq 1 ] && [ $MISSING -eq 1 ]; then
+	echo "Es fehlt noch etwas – 'android-dev-setup' ohne --check richtet es ein."
+elif [ $MISSING -eq 1 ]; then
+	echo "Nicht alles hat geklappt, siehe ✗ oben."
+else
+	echo "Android-Setup für Tauri ist vollständig."
+	echo "Neues Terminal öffnen (Umgebungsvariablen), dann im Projekt: npm run tauri android dev"
+fi
+[ $RELOGIN -eq 1 ] && echo "Wichtig: Einmal ab- und wieder anmelden, damit die Gruppe kvm wirkt."
+exit $MISSING
