@@ -65,6 +65,8 @@ Hyprland nutzt die **neue Lua-Config** (`hyprland.lua`), keine `hyprland.conf`-S
 - Offene Aufgaben: `TODO.md` (abhaken wenn erledigt).
 - Autologin: `install/lib/autologin.sh` fragt in install.sh nach (nur auf verschlüsselten Systemen), `greetd-autologin` (`home/bin/`)
   schreibt `/etc/greetd/config.toml`. Der `login`-Schlüsselbund hat dann kein Passwort; vorhandene nie überschreiben.
+  Außerdem `/etc/pam.d/greetd` ohne `auth pam_gnome_keyring`, sonst verschlüsselt ein Greeter-Login mit Passwort
+  den Schlüsselbund wieder (`docs/keyring-passwort-nach-autologin.md`).
 - `lid-awake` (`home/bin/`, Eintrag im pkg-menu): schaltet per sudo `/etc/systemd/logind.conf.d/50-lid-awake.conf`
   (Zuklappen ignorieren) an/aus und lädt logind neu. Bewusst nicht in `system/`, da Laufzeit-Zustand.
 - **Härtung** (über `system/` + Hooks in `install/lib/system.sh`): SSH-Server aus und Port 22 zu
