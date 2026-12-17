@@ -1,7 +1,7 @@
 local scrPath = (os.getenv("HOME") or "") .. "/.config/hypr/Scripts"
 local mainMod = "SUPER"
 local TERMINAL = "kitty"
-local EXPLORER = "thunar"
+local EXPLORER = "thunar ~/Downloads/"
 local BROWSER = "librewolf"
 local SATTY = scrPath .. "/satty.sh"
 

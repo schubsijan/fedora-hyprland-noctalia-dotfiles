@@ -36,6 +36,12 @@ plymouth-plugin-script
 plymouth-plugin-label
 abattis-cantarell-vf-fonts
 
+# Microsoft Core Fonts: entpackt die Archive von SourceForge (install/lib/fonts.sh)
+cabextract
+
 # Terminal für .desktop-Dateien mit Terminal=true (z.B. nvim aus Thunar): GLib kennt kitty nicht,
 # fragt aber xdg-terminal-exec – das liest ~/.config/xdg-terminals.list (home/xdg/)
 xdg-terminal-exec
+
+# Papers: PDF-Viewer, Standard für PDFs in home/xdg/.config/hyprland-mimeapps.list
+papers

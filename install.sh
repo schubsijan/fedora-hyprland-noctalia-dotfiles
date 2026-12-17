@@ -22,6 +22,10 @@ echo "==> Autologin"
 source "$REPO_DIR/install/lib/autologin.sh"
 autologin_select
 
+echo "==> Microsoft Core Fonts (Arial, Times New Roman, …)"
+source "$REPO_DIR/install/lib/fonts.sh"
+fonts_install
+
 # Ein stow-Paket pro Programm unter home/, jedes spiegelt $HOME
 # (z.B. home/hypr/.config/hypr/…, home/noctalia/.local/state/noctalia/…).
 # Neues Programm = neuer Ordner unter home/, hier muss nichts ergänzt werden.

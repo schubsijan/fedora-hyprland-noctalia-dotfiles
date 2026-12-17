@@ -38,6 +38,7 @@ Hyprland nutzt die **neue Lua-Config** (`hyprland.lua`), keine `hyprland.conf`-S
   - `hyprland.lua` – lädt Module via `require`; neue Module **sowohl** in die
     `package.loaded`-Reset-Liste **als auch** als `require(...)` eintragen.
   - `keybind.lua` – allgemeine Binds (Apps, Fokus HJKL, Resize Pfeile, Workspaces, Media)
+  - `volumeswipe.lua` – Touchpad: 3 Finger hoch/runter = Lautstärke (Empfindlichkeit im Dateikopf)
   - `scrolling.lua` – Scrolling/dwindle-Layout-Umschaltung (SUPER+U), colresize (SUPER+R)
   - `grouping.lua` – Gruppen (SUPER+W/A/S/D gruppieren, N/P navigieren, Ü auflösen)
   - `minecraft.lua` – dreht die F-Tastenreihe um, solange Minecraft fokussiert ist (Messwerte im Dateikopf)
@@ -83,6 +84,8 @@ Hyprland nutzt die **neue Lua-Config** (`hyprland.lua`), keine `hyprland.conf`-S
   das Fedora nicht mitliefert. `install/lib/codecs.sh` aktiviert RPM Fusion, tauscht `ffmpeg-free` gegen `ffmpeg`
   und installiert bei Intel-GPU `intel-media-driver`. Symptom ohne: Aufnahme bricht ab, Log in
   `~/.cache/noctalia/noctalia.log` meldet „selected video codec h264 is not supported“. Prüfen: `vainfo | grep VAEntrypointEncSlice`.
+- **Microsoft-Schriften** (Arial, Times New Roman, Courier New, …): `install/lib/fonts.sh` lädt sie von SourceForge nach
+  `~/.local/share/fonts/msttcore` (lokal, nicht im Repo, da nicht frei weiterverteilbar). Prüfen: `fc-match Arial`.
 - `webapp-install` / `webapp-remove` (`home/bin/`, Einträge im pkg-menu): legen `~/.local/share/applications/<Name>.desktop`
   mit `helium --app=<url>` + Icon in `~/.local/share/icons/hicolor/256x256/apps/` an (lokal, nicht im Repo).
   Erkennungsmerkmal `X-Dotfiles-Webapp=true`; `StartupWMClass` = Chromium-Klasse `chrome-<host>_<pfad>-Default`.
