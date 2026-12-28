@@ -5,8 +5,14 @@ REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 STAMP="$(date +%s)"
 
 echo "==> Pakete installieren (install/packages.txt)"
+# Luciole (Dateimanager) gibt es nicht bei Fedora, nur in diesem COPR
+sudo dnf copr enable -y lionheartp/Hyprland
 mapfile -t PACKAGES < <(grep -vE '^\s*(#|$)' "$REPO_DIR/install/packages.txt")
 sudo dnf install -y "${PACKAGES[@]}"
+
+echo "==> Vorinstallierte Pakete entfernen (install/remove.txt)"
+source "$REPO_DIR/install/lib/remove.sh"
+remove_preinstalled
 
 echo "==> Hardware-Videocodecs (RPM Fusion, ffmpeg, VA-API-Treiber)"
 source "$REPO_DIR/install/lib/codecs.sh"

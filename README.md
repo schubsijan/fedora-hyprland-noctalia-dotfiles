@@ -122,11 +122,11 @@ weil es die Palette und die Community-Templates herunterlädt.
 | `home/noctalia/` | Noctalia: Config (`noctalia-full-config.toml`, Noctalia führt alle `*.toml` zusammen), Launcher-Plugin, ZenNotes-Template **und** aktive Settings (`.local/state/noctalia/settings.toml`) |
 | `home/xdg/`      | Standard-Programme (`~/.config/hyprland-mimeapps.list`, hat Vorrang vor `mimeapps.list`) |
 | `system/`        | spiegelt `/`, wird per `sudo install` **kopiert** (dnf, udev-Regel Touchscreen aus, Plymouth-Theme) |
-| `install/`       | alles nur für `install.sh`: `packages.txt`, `optional.txt`, `optional/<name>.sh`, `lib/` |
+| `install/`       | alles nur für `install.sh`: `packages.txt`, `remove.txt` (vorinstallierte Pakete, die wieder wegkommen), `optional.txt`, `optional/<name>.sh`, `lib/` |
 | `docs/`          | ausführliche Notizen zu Fehlersuchen, z.B. [Audio-/Bluetooth-Aussetzer](docs/audio-bluetooth-aussetzer.md) |
 | `wallpapers/`    | `~/Pictures/Wallpapers` (Verzeichnis-Symlink: neue Bilder landen automatisch im Repo) |
 
-Übrige Pakete unter `home/`: drift, fastfetch, fish, hypr, kitty, mise, nvim, prismlauncher, qt6ct, starship, thunar, wireplumber, zennotes.
+Übrige Pakete unter `home/`: drift, fastfetch, fish, hypr, kitty, librewolf, luciole, mise, nvim, prismlauncher, qt6ct, starship, thunar, wireplumber, zennotes.
 
 Nicht versioniert (bewusst): noctalia-Runtime-State (Clipboard, History,
 `state.toml`), easyeffects, qt/gtk.

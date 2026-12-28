@@ -1,0 +1,5 @@
+# "Im Ordner anzeigen" (Browser usw.) öffnet Luciole. Thunar meldet denselben Namen an;
+# diese Datei hat Vorrang vor /usr/share/dbus-1/services, sonst entscheidet der Zufall.
+[D-BUS Service]
+Name=org.freedesktop.FileManager1
+Exec=/usr/bin/luciole --file-manager-service

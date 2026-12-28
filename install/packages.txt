@@ -45,3 +45,7 @@ xdg-terminal-exec
 
 # Papers: PDF-Viewer, Standard für PDFs in home/xdg/.config/hyprland-mimeapps.list
 papers
+
+# Luciole: Standard-Dateimanager (SUPER+E, home/luciole, home/xdg); aus dem COPR lionheartp/Hyprland,
+# das install.sh vorher aktiviert
+luciole-git

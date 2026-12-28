@@ -26,6 +26,8 @@ hl.window_rule({ match = { class = "^blueman-manager$" }, float = true, size = "
 hl.window_rule({ match = { class = "^pkg-menu$" }, float = true, size = "monitor_w*0.6 monitor_h*0.7", center = 1, })
 hl.window_rule({ match = { title = "^Choose files to upload$" }, float = true, size = "800 500", no_anim = true, no_shadow = true, border_size = 0, no_blur = true, center = 1, })
 hl.window_rule({ match = { title = "^All Files$" }, float = true, size = "800 600", })
+-- Luciole als Dateiauswahl (Hochladen/Speichern, siehe home/xdg/.config/xdg-desktop-portal)
+hl.window_rule({ match = { class = "^dev\\.noctalia\\.luciole-chooser$" }, float = true, size = "1000 650", center = 1, })
 hl.window_rule({
     match = { title = "^Affinity Photo 2$" },
     no_anim = true,

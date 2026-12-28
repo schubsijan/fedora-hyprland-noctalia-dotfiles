@@ -6,8 +6,7 @@
 
 [Default Applications]
 # Dateimanager
-inode/directory=thunar.desktop
-application/x-gnome-saved-search=thunar.desktop
+inode/directory=dev.noctalia.luciole.desktop
 
 # Browser
 text/html=helium.desktop

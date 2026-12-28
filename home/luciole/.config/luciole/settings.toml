@@ -1,0 +1,11 @@
+schema_version = 1
+
+[browser]
+chooser_list_icon_size = 20
+corner_radius_scale = 0.25
+list_icon_size = 20
+miller_column_width = 308
+show_hidden = true
+show_sidebar = true
+sidebar_width = 190
+view_mode = "list"

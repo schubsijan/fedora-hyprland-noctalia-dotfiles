@@ -1,0 +1,20 @@
+# Vorinstallierte Pakete, die install.sh wieder entfernt (von minimaDots oder Fedora selbst).
+# Neues Paket loswerden? Einfach den Paketnamen in eine eigene Zeile schreiben (genaue Schreibweise
+# wie bei "rpm -qa"). Nicht installierte Pakete werden übersprungen.
+#
+# Mit entfernt werden Pakete, die davon abhängen, und nicht mehr gebrauchte Abhängigkeiten.
+# Achtung: Gilt bei jedem Lauf von install.sh. Wer ein Paket später doch will, löscht hier die Zeile.
+
+# Dateimanager: ersetzt durch Luciole (nimmt die thunar-*-Plugins mit)
+Thunar
+
+# AMD-GPU-Compute, auf Intel-Grafik nutzlos (zieht rocm-llvm usw. mit)
+rocm-hip
+rocm-opencl
+
+# Rust kommt bei Bedarf über rustup (android-dev-setup)
+rust
+cargo
+
+# Aus der Fedora-Gruppe "Standard"
+tree

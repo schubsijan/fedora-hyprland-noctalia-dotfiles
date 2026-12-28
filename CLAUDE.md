@@ -22,7 +22,7 @@ Kommunikation mit dem User auf **Deutsch**, Kommentare in Configs ebenfalls auf 
   `install/lib/homepaths.sh` ersetzt sie vor dem stow-Lauf durch das `$HOME` des installierenden Benutzers.
   In Configs trotzdem `~`/`$HOME` bevorzugen, wo das Programm es versteht.
 - `docs/`: ausführliche Notizen zu Fehlersuchen (Problem, ausgeschlossene Ursachen, Fix, Ort im Repo).
-- `install/` enthält nur, was install.sh braucht: `packages.txt` (Pflicht), `optional.txt`, `optional/<name>.sh`, `lib/`.
+- `install/` enthält nur, was install.sh braucht: `packages.txt` (Pflicht), `remove.txt` (vorinstallierte Pakete, die `lib/remove.sh` entfernt), `optional.txt`, `optional/<name>.sh`, `lib/`.
 - `*.bak.<timestamp>` in `~/.config/hypr` sind alte Backups von install.sh, nicht anfassen.
 
 ## Hyprland-Config (`home/hypr/.config/hypr/`)
@@ -61,7 +61,15 @@ Hyprland nutzt die **neue Lua-Config** (`hyprland.lua`), keine `hyprland.conf`-S
   `~/.config/noctalia/` zusammen, also auch `noctalia-full-config.toml` und `zennotes-template.toml`.
 - **ZenNotes-Theme:** eigenes Noctalia-Template (`home/noctalia/.config/noctalia/zennotes-template.toml`, Vorlage in
   `templates/` daneben) erzeugt `~/.config/zennotes/themes/noctalia/theme.css` (nicht im Repo).
-- Terminal **kitty**, Shell **fish** + **starship**, Browser **Helium** (Chromium-basiert, `helium.desktop`), Dateimanager thunar.
+- Terminal **kitty**, Shell **fish** + **starship**, Browser **Helium** (Chromium-basiert, `helium.desktop`), Dateimanager **Luciole**
+  (`luciole-git` aus COPR `lionheartp/Hyprland`; Thunar kommt über minimaDots und wird per `install/remove.txt` entfernt).
+- **Luciole** (`home/luciole/`): `settings.toml` schreibt die GUI selbst, der stow-Symlink bleibt dabei erhalten. `colors.toml`
+  erzeugt Noctalia (nicht im Repo). Die D-Bus-Datei `org.freedesktop.FileManager1.service` gibt Luciole Vorrang vor Thunar
+  bei „Im Ordner anzeigen“. Bekannter Fehler (1.3.0, d664822): Spaltenansicht (`view_mode = "miller"`) + Start mit Pfad
+  (wie SUPER+E) zeigt nichts an, daher Listenansicht.
+- **Dateiauswahl-Dialog** (Hochladen/Speichern): Luciole über `home/xdg/.config/xdg-desktop-portal/hyprland-portals.conf` (ersetzt die
+  Systemdatei komplett). LibreWolf nutzt das Portal nur mit `widget.use-xdg-desktop-portal.file-picker = 1`
+  (`home/librewolf/…/librewolf.overrides.cfg`). Nach Änderungen `systemctl --user restart xdg-desktop-portal` und Browser neu starten.
 - **Standard-Programme:** `home/xdg/.config/hyprland-mimeapps.list` (desktop-spezifisch, Vorrang vor `mimeapps.list`).
   Tools/GUI schreiben nur in `~/.config/mimeapps.list` (lokal, nicht im Repo) – dauerhafte Defaults daher in der Hyprland-Datei pflegen.
 - Offene Aufgaben: `TODO.md` (abhaken wenn erledigt).
