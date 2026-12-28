@@ -83,6 +83,8 @@ Hyprland nutzt die **neue Lua-Config** (`hyprland.lua`), keine `hyprland.conf`-S
   (`system-preset/10-dotfiles.preset` + `_system_hook_sshd`, läuft bei jedem Aufruf), LLMNR aus
   (`resolved.conf.d/10-no-llmnr.conf`). Git/GitHub läuft über HTTPS (`gh`), braucht kein sshd.
   Secure Boot bewusst aus (Limine/Omarchy-Dualboot).
+- **Aufwachen aus dem Standby:** `system/etc/modprobe.d/10-no-spi-intel.conf` sperrt den BIOS-Flash-Treiber `spi_intel_pci`,
+  der das Aufwachen sonst um 5 s verzögert (`docs/aufwachen-haengt-5-sekunden.md`).
 - **Audio/Bluetooth auf diesem Laptop** – ausführlich (Messungen, verworfene Theorien): `docs/audio-bluetooth-aussetzer.md`.
   - `home/wireplumber/…/51-alsa-headroom.conf`: interner Sound (SOF `skl_hda_dsp_generic`) mit IRQ-Scheduling +
     Headroom, sonst Xruns etwa jede Sekunde. Prüfen mit `pw-top` (Spalte ERR). Gerätespezifischer Match.
