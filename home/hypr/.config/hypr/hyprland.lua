@@ -6,7 +6,7 @@ package.path = table.concat({
 }, ";")
 
 -- Clear cached modules so they re-execute on reload (ensures binds/rules re-register)
-for _, mod in ipairs({ "monitors", "inputs", "keybind", "volumeswipe", "scrolling", "grouping", "minecraft", "windowrules", "animations", "themes.theme" }) do
+for _, mod in ipairs({ "monitors", "inputs", "keybind", "volumeswipe", "scrolling", "gaps", "grouping", "minecraft", "windowrules", "animations", "themes.theme" }) do
     package.loaded[mod] = nil
 end
 
@@ -16,6 +16,7 @@ require("inputs")
 require("keybind")
 require("volumeswipe")
 require("scrolling")
+require("gaps")
 require("grouping")
 require("minecraft")
 require("windowrules")

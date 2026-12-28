@@ -126,7 +126,7 @@ weil es die Palette und die Community-Templates herunterlädt.
 | `docs/`          | ausführliche Notizen zu Fehlersuchen, z.B. [Audio-/Bluetooth-Aussetzer](docs/audio-bluetooth-aussetzer.md) |
 | `wallpapers/`    | `~/Pictures/Wallpapers` (Verzeichnis-Symlink: neue Bilder landen automatisch im Repo) |
 
-Übrige Pakete unter `home/`: fastfetch, fish, hypr, kitty, mise, nvim, prismlauncher, qt6ct, starship, thunar, wireplumber, zennotes.
+Übrige Pakete unter `home/`: drift, fastfetch, fish, hypr, kitty, mise, nvim, prismlauncher, qt6ct, starship, thunar, wireplumber, zennotes.
 
 Nicht versioniert (bewusst): noctalia-Runtime-State (Clipboard, History,
 `state.toml`), easyeffects, qt/gtk.

@@ -82,6 +82,7 @@ show_sidebar_chevrons = true  # show disclosure arrows in the sidebar
 content_align = "center"  # center | left
 note_cover_placement = "scroll"  # scroll | pinned | hidden: where a note cover image sits
 unified_sidebar = true  # merge the note list into the sidebar tree
+hidden_note_toolbar_buttons = []  # hide note toolbar buttons by ID (edit, split, preview, tables, connections, comments, outline, calendar, timeline, export-pdf, archive, trash)
 
 [typography]
 interface_font = ""  # app chrome font; empty = system default
@@ -423,6 +424,7 @@ usage_count = true  # send an anonymous count when ZenNotes installs or updates:
 # "pane.focus.right" = ""  # Panes: Focus Pane Right
 # "nav.search" = ""  # Go: Search Notes…
 # "nav.search-text" = ""  # Go: Search Text in Vault…
+# "nav.saved-places" = ""  # Go: Bookmarks and Layouts…
 # "nav.folder.quick" = ""  # Go: Go to Quick Notes
 # "nav.folder.inbox" = ""  # Go: Go to Inbox
 # "nav.folder.archive" = ""  # Go: Go to Archive
@@ -471,6 +473,8 @@ usage_count = true  # send an anonymous count when ZenNotes installs or updates:
 # "editor.completed-task.gray-strikethrough" = ""  # Editor: Completed Tasks: Strikethrough + Gray
 # "editor.which-key.toggle" = ""  # Editor: Toggle Leader Key Hints
 # "editor.live-preview.toggle" = ""  # Editor: Toggle Live Preview
+# "editor.toolbar.customize" = ""  # Editor: Customize Note Toolbar
+# "editor.tables.toggle" = ""  # Editor: Toggle Table Rendering in This Tab
 # "editor.harper.toggle" = ""  # Editor: Toggle Grammar and Spelling with Harper
 # "editor.harper.next" = ""  # Editor: Harper: Next Suggestion
 # "editor.harper.previous" = ""  # Editor: Harper: Previous Suggestion

@@ -40,6 +40,7 @@ Hyprland nutzt die **neue Lua-Config** (`hyprland.lua`), keine `hyprland.conf`-S
   - `keybind.lua` – allgemeine Binds (Apps, Fokus HJKL, Resize Pfeile, Workspaces, Media)
   - `volumeswipe.lua` – Touchpad: 3 Finger hoch/runter = Lautstärke (Empfindlichkeit im Dateikopf)
   - `scrolling.lua` – Scrolling/dwindle-Layout-Umschaltung (SUPER+U), colresize (SUPER+R)
+  - `gaps.lua` – Gaps des aktiven Workspace umschalten (SUPER+Rücktaste)
   - `grouping.lua` – Gruppen (SUPER+W/A/S/D gruppieren, N/P navigieren, Ü auflösen)
   - `minecraft.lua` – dreht die F-Tastenreihe um, solange Minecraft fokussiert ist (Messwerte im Dateikopf)
   - `windowrules.lua`, `startup.lua` (env + exec_once), `inputs.lua` (Layout `de`),
@@ -89,6 +90,9 @@ Hyprland nutzt die **neue Lua-Config** (`hyprland.lua`), keine `hyprland.conf`-S
 - `webapp-install` / `webapp-remove` (`home/bin/`, Einträge im pkg-menu): legen `~/.local/share/applications/<Name>.desktop`
   mit `helium --app=<url>` + Icon in `~/.local/share/icons/hicolor/256x256/apps/` an (lokal, nicht im Repo).
   Erkennungsmerkmal `X-Dotfiles-Webapp=true`; `StartupWMClass` = Chromium-Klasse `chrome-<host>_<pfad>-Default`.
+- **drift** (YouTube Music im Terminal): Binary per `install/optional/drift.sh` nach `~/.local/bin/`. Im Repo liegt nur die
+  `config.toml` (`home/drift/`). `playlists.json` bleibt bewusst lokal: Das Repo ist öffentlich, und drift ersetzt die Datei
+  per rename, was einen stow-Symlink zerstören würde.
 - `boot-fedora-first` (`home/bin/`): nur für diesen Rechner (feste UUID der Limine-Partition).
 - Optionale Programme: `install/optional.txt` (Quellen `dnf`, `copr:<owner>/<projekt>`, `flatpak`, `script`).
   install.sh fragt sie per fzf ab (`install/lib/optional.sh`) und installiert sie am Ende. `script <name>` führt

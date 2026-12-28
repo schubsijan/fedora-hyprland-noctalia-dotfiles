@@ -13,7 +13,7 @@
 # "## Überschrift" gruppiert die folgenden Einträge in der Auswahl.
 #
 # Updates: dnf, copr und flatpak laufen über pkg-update mit, script-Programme nur, wenn ihr
-# Skript --update kennt (z.B. stick-backup). Die anderen aktualisieren sich selbst (Zotero)
+# Skript --update kennt (z.B. stick-backup, satty, photocraft, drift). Die anderen aktualisieren sich selbst (Zotero)
 # oder werden manuell neu installiert.
 
 ## Browser
@@ -29,6 +29,14 @@ script                      zotero          # Zotero (offizieller Tarball, aktua
 ## Spiele
 copr:g3tchoo/prismlauncher  prismlauncher   # Prism Launcher (COPR, offiziell auf der Website von Prism mit angegeben)
 
+## Screenshots
+script                      satty           # Satty (Screenshot-Editor für SUPER+Druck, Binary von GitHub, Updates über pkg-update)
+
+## Bildbearbeitung
+script                      photocraft      # PhotoCraft (Photoshop-Alternative, early alpha, RPM von GitHub, Updates über pkg-update)
+
+## Musik
+script                      drift           # drift (YouTube Music im Terminal, Binary von GitHub, Updates über pkg-update)
+
 ## Datei-Backup
-krusader
 script                      stick-backup    # stick-backup (eigenes Go-Tool: Ordner auf exFAT-Stick spiegeln, /pkg-Menü)
