@@ -1,0 +1,12 @@
+# Teile des Repos, die nur auf bestimmter Hardware installiert werden. Was hier nicht steht, gilt überall.
+#
+# Format:  <pfad im Repo>  <bedingung>
+#   Pfad: eine Datei unter system/ oder ein ganzes stow-Paket (home/<programm>)
+#   Bedingungen (install/lib/hardware.sh): intel, intel-gpu, amd-gpu, intel-wlan, hp-x360; "!" kehrt um
+
+# Touchscreen + Stift aus (das Gegenstück in hyprland.lua prüft das Gerät selbst)
+system/etc/udev/rules.d/99-disable-touchscreen.rules    hp-x360
+# BIOS-Flash-Treiber sperren, hängt dort beim Aufwachen 5 s
+system/etc/modprobe.d/10-no-spi-intel.conf              hp-x360
+# Aussetzer am internen Lautsprecher (Intel SOF), nur dort gemessen
+home/wireplumber                                        hp-x360

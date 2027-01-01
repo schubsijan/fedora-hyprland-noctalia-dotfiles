@@ -30,8 +30,27 @@ local nvidia_exec_once_optional = {
     "systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP",
 }
 
--- Optional NVIDIA-specific tweaks. Keep false unless you explicitly want them.
-local enable_nvidia_optional = false
+-- NVIDIA-Variablen nur setzen, wenn der proprietäre Treiber läuft und keine zweite GPU da ist.
+-- Bei Hybrid-Laptops (Intel/AMD + NVIDIA) zeichnet die integrierte GPU, dort würden sie stören.
+local function nvidia_only()
+    local driver = io.open("/proc/driver/nvidia/version")
+    if not driver then
+        return false
+    end
+    driver:close()
+    for i = 0, 9 do
+        local file = io.open(("/sys/class/drm/card%d/device/vendor"):format(i))
+        if file then
+            local vendor = file:read("l")
+            file:close()
+            if vendor ~= "0x10de" then
+                return false
+            end
+        end
+    end
+    return true
+end
+local enable_nvidia_optional = nvidia_only()
 
 for _, item in ipairs(env) do
     local key, value = item:match("^([^,]+),(.+)$")

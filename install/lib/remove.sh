@@ -1,15 +1,15 @@
 # Vorinstallierte Pakete aus install/remove.txt entfernen (Format und Hinweise stehen dort).
 
 _REMOVE_LIST="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/remove.txt"
+source "$(dirname "${BASH_SOURCE[0]}")/hardware.sh"
 
 remove_preinstalled() {
     local pkg pkgs=()
-    while read -r pkg _; do
-        [[ -z "$pkg" || "$pkg" == \#* ]] && continue
+    while read -r pkg; do
         if rpm -q "$pkg" >/dev/null 2>&1; then
             pkgs+=("$pkg")
         fi
-    done <"$_REMOVE_LIST"
+    done < <(hw_packages "$_REMOVE_LIST")
 
     if [ ${#pkgs[@]} -eq 0 ]; then
         echo "    nichts zu entfernen"

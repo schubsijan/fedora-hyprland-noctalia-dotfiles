@@ -4,10 +4,12 @@ set -euo pipefail
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 STAMP="$(date +%s)"
 
+source "$REPO_DIR/install/lib/hardware.sh"
+
 echo "==> Pakete installieren (install/packages.txt)"
 # Luciole (Dateimanager) gibt es nicht bei Fedora, nur in diesem COPR
 sudo dnf copr enable -y lionheartp/Hyprland
-mapfile -t PACKAGES < <(grep -vE '^\s*(#|$)' "$REPO_DIR/install/packages.txt")
+mapfile -t PACKAGES < <(hw_packages "$REPO_DIR/install/packages.txt")
 sudo dnf install -y "${PACKAGES[@]}"
 
 echo "==> Vorinstallierte Pakete entfernen (install/remove.txt)"
@@ -37,6 +39,13 @@ fonts_install
 # Neues Programm = neuer Ordner unter home/, hier muss nichts ergänzt werden.
 STOW_DIR="$REPO_DIR/home"
 mapfile -t STOW_PACKAGES < <(find "$STOW_DIR" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort)
+# Gerätespezifische Pakete (install/hardware.txt) auf anderer Hardware weglassen
+for i in "${!STOW_PACKAGES[@]}"; do
+    if ! hw_path_wanted "home/${STOW_PACKAGES[$i]}"; then
+        echo "    home/${STOW_PACKAGES[$i]} übersprungen (andere Hardware)"
+        unset "STOW_PACKAGES[$i]"
+    fi
+done
 
 backup_conflicts() {
     local pkg f dest

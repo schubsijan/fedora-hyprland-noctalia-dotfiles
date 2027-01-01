@@ -2,15 +2,17 @@
 # Neues Paket loswerden? Einfach den Paketnamen in eine eigene Zeile schreiben (genaue Schreibweise
 # wie bei "rpm -qa"). Nicht installierte Pakete werden übersprungen.
 #
+# Mit "nur:<bedingung>" dahinter gilt die Zeile nur auf passender Hardware (install/lib/hardware.sh).
+#
 # Mit entfernt werden Pakete, die davon abhängen, und nicht mehr gebrauchte Abhängigkeiten.
 # Achtung: Gilt bei jedem Lauf von install.sh. Wer ein Paket später doch will, löscht hier die Zeile.
 
 # Dateimanager: ersetzt durch Luciole (nimmt die thunar-*-Plugins mit)
 Thunar
 
-# AMD-GPU-Compute, auf Intel-Grafik nutzlos (zieht rocm-llvm usw. mit)
-rocm-hip
-rocm-opencl
+# AMD-GPU-Compute, ohne AMD-Grafik nutzlos (zieht rocm-llvm usw. mit)
+rocm-hip     nur:!amd-gpu
+rocm-opencl  nur:!amd-gpu
 
 # Rust kommt bei Bedarf über rustup (android-dev-setup)
 rust

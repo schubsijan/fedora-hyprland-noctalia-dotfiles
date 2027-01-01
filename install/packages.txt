@@ -1,10 +1,15 @@
+# Format: <paket> [nur:<bedingung>]   Bedingungen wie nur:intel stehen in install/lib/hardware.sh
+
 # Dotfiles-Verwaltung
 stow
 # GitHub-CLI: Anmeldung und Zugangsdaten für git push über HTTPS (siehe git-setup)
 gh
 
-# Audio: SOF-Firmware für Intel-Tiger-Lake-DSP (HP-Laptop) – ohne sie keine interne Soundkarte (Lautsprecher/Mikro), nur Bluetooth funktioniert
-alsa-sof-firmware
+# Audio: SOF-Firmware für Intel-Soundchips (z.B. Tiger Lake) – ohne sie dort keine interne Soundkarte (Lautsprecher/Mikro), nur Bluetooth funktioniert
+alsa-sof-firmware    nur:intel
+# WLAN-Firmware für Intel-Karten, fehlt bei einer Minimalinstallation (andere Hersteller kommen mit linux-firmware)
+iwlwifi-mvm-firmware nur:intel-wlan
+iwlwifi-mld-firmware nur:intel-wlan
 # ALSA-Tools (aplay, alsamixer) zur Fehlersuche
 alsa-utils
 

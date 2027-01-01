@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Macht Fedora zum ersten und vorausgewählten Limine-Eintrag und blendet das GRUB-Menü aus.
 # Windows und Omarchy bleiben in Limine wählbar.
+# Nur für den Rechner mit Omarchy/Limine, ohne diese Partition bricht es ab, ohne etwas zu ändern.
 #
 # Darf wiederholt werden: Omarchy erzeugt die limine.conf bei Updates neu (limine-entry-tool),
 # danach kann die Reihenfolge wieder die alte sein.
@@ -49,6 +50,11 @@ config_hash_enrolled() {
 main() {
 	if ((EUID != 0)); then
 		exec sudo "$0" "$@"
+	fi
+
+	if [[ ! -e /dev/disk/by-uuid/$LIMINE_UUID ]]; then
+		echo "Abbruch: Limine-Partition $LIMINE_UUID nicht gefunden. Ohne Omarchy/Limine wird das Skript nicht gebraucht." >&2
+		exit 1
 	fi
 
 	mkdir -p "$MOUNT_DIR"

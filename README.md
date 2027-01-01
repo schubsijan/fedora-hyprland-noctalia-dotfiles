@@ -53,6 +53,26 @@ Der Fedora-Installer kann vorhandene Partitionen nur eingeschränkt verkleinern,
 
 Danach *Begin Installation*, neu starten und mit minimaDots weitermachen.
 
+**Neben Windows: Auswahl beim Start (GRUB)**
+
+Der Fedora-Installer richtet GRUB ein und nimmt Windows automatisch ins Menü auf. Fedora ist vorausgewählt und
+startet nach 5 Sekunden, Windows steht meist ganz unten als *Windows Boot Manager*.
+
+- **UEFI-Modus:** Den Stick im UEFI-Modus starten, so wie Windows auch installiert ist. Sonst klappt die Auswahl nicht.
+- **BitLocker:** Ist es aktiv (bei neuen Windows-11-Geräten oft automatisch), kann Windows beim Start über GRUB nach dem
+  Wiederherstellungsschlüssel fragen. Den Schlüssel vorher sichern, er steht meist unter
+  <https://account.microsoft.com/devices/recoverykey>. Fragt Windows jedes Mal, es stattdessen über das Bootmenü des
+  Rechners starten (oft F9, F11 oder F12).
+- **Reihenfolge:** Ist Windows schon da, Fedora einfach danach installieren. Große Windows-Updates setzen sich manchmal
+  wieder an die erste Stelle. Dann im BIOS „Fedora“ wieder nach oben stellen, kaputt ist dabei nichts.
+
+Erscheint das Menü nicht oder fehlt Windows darin, in Fedora einmal ausführen:
+
+```bash
+sudo grub2-editenv - unset menu_auto_hide      # Menü immer anzeigen
+sudo grub2-mkconfig -o /boot/grub2/grub.cfg    # Windows neu suchen
+```
+
 </details>
 
 ```bash
@@ -84,6 +104,19 @@ Auf einem verschlüsselten System fragt es außerdem, ob Autologin eingerichtet 
 - Der Schlüsselbund liegt dadurch im Klartext in `~/.local/share/keyrings`: nicht ins Repo
   aufnehmen und in Home-Backups ausschließen oder das Backup verschlüsseln.
 - Später umschalten mit `greetd-autologin` bzw. `greetd-autologin off`.
+
+### Andere Hardware
+
+`install.sh` erkennt die Hardware und lässt weg, was nicht passt (`install/hardware.txt`, `install/lib/hardware.sh`):
+
+- **Nur auf dem HP Pavilion x360 15-er0xxx:** Touchscreen aus, Fix für das Aufwachen, Fix für den Lautsprecher.
+- **Intel / AMD:** passende Video-Codecs, Sound- und WLAN-Firmware.
+- **NVIDIA:** Den proprietären Treiber installiert das Skript nicht, das geht über
+  [RPM Fusion](https://rpmfusion.org/Howto/NVIDIA). Läuft er und ist es die einzige GPU, setzt `startup.lua` die nötigen Variablen.
+- **Intel-WLAN:** Die Firmware kann nach der Minimalinstallation fehlen. Dann für minimaDots und `install.sh` einmal per
+  LAN-Kabel oder USB-Tethering ins Netz.
+- **Bootmenü:** Mit Windows oder ohne zweites System reicht das GRUB von Fedora. `boot-fedora-first` ist nur für den
+  Rechner mit Omarchy/Limine.
 
 ### Nach der ersten Anmeldung
 
@@ -121,12 +154,12 @@ weil es die Palette und die Community-Templates herunterlädt.
 | `home/bin/`      | eigene Befehle → `~/.local/bin` (`pkg-*`, `greetd-autologin`, `helium-backup`, `stick-backup-run`, …) |
 | `home/noctalia/` | Noctalia: Config (`noctalia-full-config.toml`, Noctalia führt alle `*.toml` zusammen), Launcher-Plugin, ZenNotes-Template **und** aktive Settings (`.local/state/noctalia/settings.toml`) |
 | `home/xdg/`      | Standard-Programme (`~/.config/hyprland-mimeapps.list`, hat Vorrang vor `mimeapps.list`) |
-| `system/`        | spiegelt `/`, wird per `sudo install` **kopiert** (dnf, udev-Regel Touchscreen aus, Plymouth-Theme) |
-| `install/`       | alles nur für `install.sh`: `packages.txt`, `remove.txt` (vorinstallierte Pakete, die wieder wegkommen), `optional.txt`, `optional/<name>.sh`, `lib/` |
+| `system/`        | spiegelt `/`, wird per `sudo install` **kopiert** (dnf, Plymouth-Theme, gerätespezifische Dateien) |
+| `install/`       | alles nur für `install.sh`: `packages.txt`, `remove.txt` (vorinstallierte Pakete, die wieder wegkommen), `optional.txt`, `optional/<name>.sh`, `hardware.txt` (was nur auf bestimmter Hardware gilt), `lib/` |
 | `docs/`          | ausführliche Notizen zu Fehlersuchen, z.B. [Audio-/Bluetooth-Aussetzer](docs/audio-bluetooth-aussetzer.md) |
 | `wallpapers/`    | `~/Pictures/Wallpapers` (Verzeichnis-Symlink: neue Bilder landen automatisch im Repo) |
 
-Übrige Pakete unter `home/`: drift, fastfetch, fish, hypr, kitty, librewolf, luciole, mise, nvim, prismlauncher, qt6ct, starship, thunar, wireplumber, zennotes.
+Übrige Pakete unter `home/`: drift, fastfetch, fish, hypr, kitty, librewolf, luciole, mise, nvim, prismlauncher, qt6ct, starship, wireplumber, zennotes.
 
 Nicht versioniert (bewusst): noctalia-Runtime-State (Clipboard, History,
 `state.toml`), easyeffects, qt/gtk.

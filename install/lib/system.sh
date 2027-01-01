@@ -1,9 +1,11 @@
 # install/lib/system.sh – system/ nach / kopieren und betroffene Dienste aktualisieren
 # Wird von install.sh per "source" geladen:
 #   system_install   kopiert system/ (root-eigen, daher kopieren statt verlinken)
-#                    und ruft danach die passenden Hooks auf
+#                    und ruft danach die passenden Hooks auf. Gerätespezifische Dateien
+#                    (install/hardware.txt) nur auf passender Hardware.
 
 _SYSTEM_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/system"
+source "$(dirname "${BASH_SOURCE[0]}")/hardware.sh"
 
 # Pfad-Präfix -> Hook. Jeder Hook läuft einmal am Ende und bekommt 1, wenn sich unter
 # dem Präfix etwas geändert hat, sonst 0. Neues Systemfeature mit Nacharbeit?
@@ -67,6 +69,10 @@ system_install() {
     local f rel prefix
     while IFS= read -r -d '' f; do
         rel="${f#"$_SYSTEM_DIR"}"
+        if ! hw_path_wanted "system$rel"; then
+            echo "    $rel übersprungen (andere Hardware)"
+            continue
+        fi
         for prefix in "${!SYSTEM_HOOKS[@]}"; do
             if [[ "$rel" == "$prefix"* ]] && ! cmp -s "$f" "$rel"; then
                 changed[$prefix]=1

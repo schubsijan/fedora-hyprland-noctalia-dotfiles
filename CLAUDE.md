@@ -18,11 +18,14 @@ Kommunikation mit dem User auf **Deutsch**, Kommentare in Configs ebenfalls auf 
 - `system/` spiegelt `/` (z.B. `system/etc/dnf/...`) und wird von `install/lib/system.sh` per `sudo install`
   **kopiert** (nicht verlinkt) – nach Änderungen erneut kopieren. Braucht ein Bereich danach eine Aktion
   (udev neu laden, initramfs bauen), dort in `SYSTEM_HOOKS` eintragen statt install.sh zu erweitern.
+- **Gerätespezifisches** nie ungeprüft für alle installieren: Dateien unter `system/` und ganze stow-Pakete in `install/hardware.txt`
+  eintragen, Pakete in `packages.txt`/`remove.txt` mit `nur:<bedingung>`. Bedingungen (`intel`, `amd-gpu`, `hp-x360`, …) stehen in
+  `install/lib/hardware.sh`. In Lua-Configs direkt `/sys` lesen (Beispiel: Touchscreen in `hyprland.lua`, NVIDIA in `startup.lua`).
 - Absolute Home-Pfade (`/home/schubsi/…`, z.B. in Noctalia-`settings.toml`) dürfen im Repo stehen:
   `install/lib/homepaths.sh` ersetzt sie vor dem stow-Lauf durch das `$HOME` des installierenden Benutzers.
   In Configs trotzdem `~`/`$HOME` bevorzugen, wo das Programm es versteht.
 - `docs/`: ausführliche Notizen zu Fehlersuchen (Problem, ausgeschlossene Ursachen, Fix, Ort im Repo).
-- `install/` enthält nur, was install.sh braucht: `packages.txt` (Pflicht), `remove.txt` (vorinstallierte Pakete, die `lib/remove.sh` entfernt), `optional.txt`, `optional/<name>.sh`, `lib/`.
+- `install/` enthält nur, was install.sh braucht: `packages.txt` (Pflicht), `remove.txt` (vorinstallierte Pakete, die `lib/remove.sh` entfernt), `optional.txt`, `optional/<name>.sh`, `hardware.txt`, `lib/`.
 - `*.bak.<timestamp>` in `~/.config/hypr` sind alte Backups von install.sh, nicht anfassen.
 
 ## Hyprland-Config (`home/hypr/.config/hypr/`)
@@ -61,7 +64,7 @@ Hyprland nutzt die **neue Lua-Config** (`hyprland.lua`), keine `hyprland.conf`-S
   `~/.config/noctalia/` zusammen, also auch `noctalia-full-config.toml` und `zennotes-template.toml`.
 - **ZenNotes-Theme:** eigenes Noctalia-Template (`home/noctalia/.config/noctalia/zennotes-template.toml`, Vorlage in
   `templates/` daneben) erzeugt `~/.config/zennotes/themes/noctalia/theme.css` (nicht im Repo).
-- Terminal **kitty**, Shell **fish** + **starship**, Browser **Helium** (Chromium-basiert, `helium.desktop`), Dateimanager **Luciole**
+- Terminal **kitty**, Shell **fish** + **starship**, Browser **LibreWolf** (`librewolf.desktop`; Helium nur noch für Webapps, `webapp-install`), Dateimanager **Luciole**
   (`luciole-git` aus COPR `lionheartp/Hyprland`; Thunar kommt über minimaDots und wird per `install/remove.txt` entfernt).
 - **Luciole** (`home/luciole/`): `settings.toml` schreibt die GUI selbst, der stow-Symlink bleibt dabei erhalten. `colors.toml`
   erzeugt Noctalia (nicht im Repo). Die D-Bus-Datei `org.freedesktop.FileManager1.service` gibt Luciole Vorrang vor Thunar
@@ -93,7 +96,7 @@ Hyprland nutzt die **neue Lua-Config** (`hyprland.lua`), keine `hyprland.conf`-S
     btusb nach Standby neu laden, rtw89-Powersave aus, Chip-Reset) wirkten nicht. Plan: USB-Bluetooth-Stick (kein Realtek).
 - **Bildschirmaufnahme** (Noctalia-Plugin `noctalia/screen_recorder` → gpu-screen-recorder): braucht Hardware-H264,
   das Fedora nicht mitliefert. `install/lib/codecs.sh` aktiviert RPM Fusion, tauscht `ffmpeg-free` gegen `ffmpeg`
-  und installiert bei Intel-GPU `intel-media-driver`. Symptom ohne: Aufnahme bricht ab, Log in
+  und installiert bei Intel-GPU `intel-media-driver`, bei AMD `mesa-va-drivers-freeworld`. Symptom ohne: Aufnahme bricht ab, Log in
   `~/.cache/noctalia/noctalia.log` meldet „selected video codec h264 is not supported“. Prüfen: `vainfo | grep VAEntrypointEncSlice`.
 - **Microsoft-Schriften** (Arial, Times New Roman, Courier New, …): `install/lib/fonts.sh` lädt sie von SourceForge nach
   `~/.local/share/fonts/msttcore` (lokal, nicht im Repo, da nicht frei weiterverteilbar). Prüfen: `fc-match Arial`.

@@ -38,6 +38,11 @@ end
 -- zwischen den verschiednenen col-Breiten umschalten
 hl.bind("SUPER + R", hl.dsp.layout("colresize +conf"),
     { description = "Toggle column resize" })
+-- Spalten tauschen
+hl.bind("SUPER + CTRL + H", hl.dsp.layout("swapcol l"),
+    { description = "Swap column left" })
+hl.bind("SUPER + CTRL + L", hl.dsp.layout("swapcol r"),
+    { description = "Swap column right" })
 -- Zwischen Scrolling und Tiling umschalten (aktiver Workspace)
 hl.bind(("%s + U"):format(mainMod), function()
     local ws = get_workspace()

@@ -54,12 +54,20 @@ hl.config({
 -- For Noctalia Color templates
 require("noctalia").apply_theme()
 
-hl.device({
-    name = "elan2514:00-04f3:2ce2",
-    enabled = false
-})
+-- Touchscreen + Stift aus, nur auf dem HP Pavilion x360: Denselben Touchscreen gibt es auch in anderen
+-- Geräten. Gegenstück zur udev-Regel 99-disable-touchscreen.rules (install/hardware.txt).
+local function product_name()
+    local file = io.open("/sys/class/dmi/id/product_name")
+    if not file then
+        return ""
+    end
+    local name = file:read("l") or ""
+    file:close()
+    return name
+end
 
-hl.device({
-    name = "elan2514:00-04f3:2ce2-stylus",
-    enabled = false
-})
+if product_name():find("HP Pavilion x360 Convertible 15-er0", 1, true) == 1 then
+    for _, name in ipairs({ "elan2514:00-04f3:2ce2", "elan2514:00-04f3:2ce2-stylus" }) do
+        hl.device({ name = name, enabled = false })
+    end
+end
