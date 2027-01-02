@@ -3,9 +3,14 @@ schema_version = 1
 [browser]
 chooser_list_icon_size = 20
 corner_radius_scale = 0.25
+directories_first = true
+group_by = "none"
+hidden_last = false
 list_icon_size = 20
 miller_column_width = 308
 show_hidden = true
 show_sidebar = true
 sidebar_width = 190
+sort_by = "name"
+sort_descending = false
 view_mode = "list"

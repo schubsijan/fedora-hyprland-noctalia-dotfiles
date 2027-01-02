@@ -51,7 +51,7 @@ link_popover_on_hover = true  # resting the pointer on a [[wikilink]] opens the 
 scroll_off = 0  # vim scrolloff: lines kept above/below the cursor (0 = off)
 time_format = "24h"  # clock format for the @time macro (12h or 24h)
 preview_max_width = 920  # max reading width for the preview (px)
-editor_max_width = 920  # max width of the editor column (px)
+editor_max_width = 1600  # max width of the editor column (px)
 completed_task_style = "gray-strikethrough"  # none | strikethrough | gray | gray-strikethrough: style checked-task text
 math_renderer = "katex"  # katex | typst: typesetter for $…$ / $$…$$ math
 typst_tag_preambles = false  # true | false: prepend Typst definitions from notes in a `typst` folder, chosen by a note's tags

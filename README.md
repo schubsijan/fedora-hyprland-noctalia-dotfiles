@@ -151,7 +151,7 @@ weil es die Palette und die Community-Templates herunterlädt.
 | Pfad im Repo     | Ziel / Zweck |
 |------------------|--------------|
 | `home/<programm>/` | stow-Paket pro Programm, spiegelt `$HOME` (z.B. `home/hypr/.config/hypr/`). Wird komplett mit einem `stow`-Aufruf verlinkt, neue Programme = neuer Ordner |
-| `home/bin/`      | eigene Befehle → `~/.local/bin` (`pkg-*`, `greetd-autologin`, `helium-backup`, `stick-backup-run`, …) |
+| `home/bin/`      | eigene Befehle → `~/.local/bin` (`pkg-*`, `greetd-autologin`, `helium-backup`, `stick-backup-run`, `stick-backup-import`, …) |
 | `home/noctalia/` | Noctalia: Config (`noctalia-full-config.toml`, Noctalia führt alle `*.toml` zusammen), Launcher-Plugin, ZenNotes-Template **und** aktive Settings (`.local/state/noctalia/settings.toml`) |
 | `home/xdg/`      | Standard-Programme (`~/.config/hyprland-mimeapps.list`, hat Vorrang vor `mimeapps.list`) |
 | `system/`        | spiegelt `/`, wird per `sudo install` **kopiert** (dnf, Plymouth-Theme, gerätespezifische Dateien) |

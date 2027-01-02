@@ -51,6 +51,12 @@ local ENTRIES = {
     glyph = "device-usb",
   },
   {
+    id = "stick-backup-import",
+    title = "Import vom USB-Stick",
+    subtitle = "Ordner auf dem Rechner durch den Stand vom Stick ersetzen",
+    glyph = "package-import",
+  },
+  {
     id = "lid-awake",
     title = "Zuklappen weiterlaufen", -- Titel, Untertitel und Icon setzt onQuery je nach Zustand
     subtitle = "",

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # stick-backup aus dem Git-Repo bauen und nach ~/.local/bin installieren.
 # Spiegelt ausgewählte Ordner auf einen USB-Stick (exFAT); Aufruf über das /pkg-Menü
-# ("Backup auf USB-Stick", siehe bin/stick-backup-run).
+# ("Backup auf USB-Stick" und "Import vom USB-Stick", siehe bin/stick-backup-run und -import).
 #
 #   stick-backup.sh            installieren bzw. auf den neuesten Tag aktualisieren
 #   stick-backup.sh --update   nur aktualisieren, wenn installiert (wird von pkg-update aufgerufen)
@@ -39,8 +39,9 @@ if ! command -v go >/dev/null; then
     echo "    Go fehlt (sudo dnf install golang), stick-backup wird nicht gebaut." >&2
     exit 1
 fi
-# Zur Laufzeit gebraucht: rsync (Kopieren), udisksctl (Stick einhängen/auswerfen)
-for cmd in rsync udisksctl; do
+# Zur Laufzeit gebraucht: rsync (Kopieren), udisksctl (Stick einhängen/auswerfen),
+# fzf (Auswahl beim Import)
+for cmd in rsync udisksctl fzf; do
     command -v "$cmd" >/dev/null || echo "    Hinweis: $cmd fehlt, stick-backup braucht es zur Laufzeit." >&2
 done
 
